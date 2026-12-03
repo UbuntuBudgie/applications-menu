@@ -296,9 +296,18 @@ namespace Synapse {
             bool is_hidden = false;
 
             try {
-                var location_info = yield location.query_info_async ("", FileQueryInfoFlags.NONE);
+                var location_info = yield location.query_info_async (
+                    FileAttribute.STANDARD_IS_HIDDEN + "," +
+                    FileAttribute.STANDARD_IS_BACKUP,
+                    FileQueryInfoFlags.NONE);
 
-                is_hidden = location_info.get_is_hidden () || location_info.get_is_backup ();
+                if (location_info.has_attribute(FileAttribute.STANDARD_IS_HIDDEN)) {
+                    is_hidden |= location_info.get_is_hidden();
+                }
+
+                if (location_info.has_attribute(FileAttribute.STANDARD_IS_BACKUP)) {
+                    is_hidden |= location_info.get_is_backup();
+                }
             } catch (GLib.Error err) {
                 warning ("%s", err.message);
             }
